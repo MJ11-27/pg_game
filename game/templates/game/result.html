@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>闖關結算 - 食來孕轉</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #FDF8F2;
+            color: #5C4938;
+            margin: 0;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 680px;
+            width: 100%;
+            background: #FFF;
+            padding: 26px 18px;
+            border-radius: 22px;
+            box-shadow: 0 8px 24px rgba(92, 73, 56, 0.08);
+            text-align: center;
+        }
+
+        h1 {
+            color: #8C5A3C;
+            font-size: 1.55rem;
+            margin: 0 0 18px 0;
+            text-wrap: balance;
+            line-height: 1.4;
+        }
+
+        .score-circle {
+            width: 116px;
+            height: 116px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #E2AA79, #C88A55);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px auto;
+            box-shadow: 0 6px 16px rgba(212, 154, 106, 0.35);
+        }
+
+        .score-num {
+            font-size: 2.3rem;
+            font-weight: bold;
+            line-height: 1.1;
+        }
+
+        .score-label {
+            font-size: 0.85rem;
+            opacity: 0.95;
+        }
+
+        /* 修改暱稱區塊：橫向對齊不掉行 */
+        .edit-box {
+            background: #FDF8F2;
+            padding: 14px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            border: 1px solid #EADBC8;
+        }
+
+        .edit-label {
+            font-size: 0.88rem;
+            color: #8A7563;
+            margin-bottom: 8px;
+            display: block;
+            font-weight: bold;
+        }
+
+        .edit-row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            max-width: 360px;
+            margin: 0 auto;
+        }
+
+        .edit-row input {
+            flex: 1;
+            min-width: 0;
+            padding: 9px 12px;
+            border: 1.5px solid #D49A6A;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            outline: none;
+            background: #FFF;
+        }
+
+        .btn-update {
+            background: #8C5A3C;
+            color: white;
+            border: none;
+            padding: 0 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        /* 衛教回顧清單 */
+        .review-list {
+            text-align: left;
+        }
+
+        .review-list h3 {
+            color: #8C5A3C;
+            font-size: 1.15rem;
+            border-bottom: 2px solid #F2E6D8;
+            padding-bottom: 8px;
+            margin-bottom: 14px;
+        }
+
+        .stage-sub {
+            color: #8C5A3C;
+            font-size: 1rem;
+            margin: 18px 0 10px 0;
+            padding-left: 10px;
+            border-left: 4px solid #D49A6A;
+        }
+
+        .review-card {
+            background: #FFFCF8;
+            border: 1px solid #EADBC8;
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        .right-border {
+            border-left: 5px solid #4CAF50;
+        }
+
+        .wrong-border {
+            border-left: 5px solid #FF9800;
+        }
+
+        .review-title {
+            font-weight: bold;
+            font-size: 1rem;
+            color: #5C4938;
+            margin-bottom: 6px;
+        }
+
+        .review-exp {
+            font-size: 0.9rem;
+            margin: 0;
+            line-height: 1.55;
+            color: #6E5844;
+        }
+
+        /* 底部按鈕群 */
+        .btn-group {
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-home {
+            display: block;
+            width: 100%;
+            background: #D49A6A;
+            color: white;
+            text-decoration: none;
+            padding: 13px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .btn-secondary {
+            background: #8C5A3C;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎉 恭喜完成《食來孕轉》衛教挑戰！</h1>
+
+        <div class="score-circle">
+            <span class="score-num">{{ session.score }}</span>
+            <span class="score-label">總積分</span>
+        </div>
+
+        <div class="edit-box">
+            <span class="edit-label">✏️ 修改排行榜顯示暱稱</span>
+            <form action="{% url 'update_nickname' session.id %}" method="POST" class="edit-row">
+                {% csrf_token %}
+                <input type="text" name="nickname" value="{{ session.nickname }}" required>
+                <button type="submit" class="btn-update">更新名稱</button>
+            </form>
+        </div>
+
+        <div class="review-list">
+            <h3>📋 本次作答衛教回顧</h3>
+
+            {% if stage1_records %}
+            <h4 class="stage-sub">🛒 第一關：孕媽咪採買趣</h4>
+            {% for r in stage1_records %}
+            <div class="review-card {% if r.is_right %}right-border{% else %}wrong-border{% endif %}">
+                <div class="review-title">{% if r.is_right %}✅{% else %}💡{% endif %} {{ r.question.title }}</div>
+                <p class="review-exp">{{ r.question.explanation }}</p>
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            {% if stage2_records %}
+            <h4 class="stage-sub">💬 第二關：長輩假訊息大破解</h4>
+            {% for r in stage2_records %}
+            <div class="review-card {% if r.is_right %}right-border{% else %}wrong-border{% endif %}">
+                <div class="review-title">{% if r.is_right %}✅{% else %}💡{% endif %} {{ r.question.title }}</div>
+                <p class="review-exp">{{ r.question.explanation }}</p>
+            </div>
+            {% endfor %}
+            {% endif %}
+        </div>
+
+        <div class="btn-group">
+            {% if not stage2_records %}
+            <a href="{% url 'stage_play' 2 %}" class="btn-home btn-secondary">繼續挑戰第二關：長輩假訊息 💬</a>
+            {% elif not stage1_records %}
+            <a href="{% url 'stage_play' 1 %}" class="btn-home btn-secondary">繼續挑戰第一關：孕媽咪採買趣 🛒</a>
+            {% endif %}
+            <a href="{% url 'index' %}" class="btn-home">回到首頁 🏠</a>
+        </div>
+    </div>
+</body>
+
+</html>

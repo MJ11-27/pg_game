@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第二關：長輩假訊息大破解 - 食來孕轉</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #FDF8F2;
+            color: #5C4938;
+            margin: 0;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 頂部兩層膠囊狀態列 */
+        .top-bar {
+            width: 100%;
+            max-width: 650px;
+            background: #FFF;
+            padding: 12px 16px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(92, 73, 56, 0.06);
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stage-badge {
+            width: 100%;
+            text-align: center;
+            font-weight: bold;
+            color: #8C5A3C;
+            font-size: 1.05rem;
+            padding-bottom: 6px;
+            border-bottom: 1px dashed #EADBC8;
+        }
+
+        .info-pill {
+            background: #FDF8F2;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            font-weight: bold;
+            color: #6E5844;
+            border: 1px solid #EADBC8;
+        }
+
+        /* 群組聊天視窗 */
+        .chat-window {
+            width: 100%;
+            max-width: 650px;
+            background: #FFF;
+            border-radius: 22px;
+            box-shadow: 0 8px 22px rgba(92, 73, 56, 0.08);
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: #2C3E50;
+            color: white;
+            padding: 15px 20px;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .chat-body {
+            background: #8CABD9;
+            padding: 24px 16px;
+            min-height: 230px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .msg-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            max-width: 94%;
+        }
+
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #FFF;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+        }
+
+        .msg-content {
+            flex: 1;
+        }
+
+        .sender-name {
+            font-size: 0.85rem;
+            color: #FFF;
+            margin-bottom: 6px;
+            font-weight: bold;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+        }
+
+        .bubble {
+            background: #FFF;
+            color: #333;
+            padding: 16px 18px;
+            border-radius: 4px 18px 18px 18px;
+            line-height: 1.65;
+            font-size: 1.02rem;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 底部作答區：拉開上下間距與按鈕間隙 */
+        .action-area {
+            padding: 22px 18px;
+            background: #FFF;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .action-hint {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #8A7563;
+            margin: 0 0 2px 0;
+        }
+
+        .btn-choice {
+            width: 100%;
+            padding: 15px;
+            border-radius: 16px;
+            border: 2px solid;
+            font-size: 1.08rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        .btn-choice:active {
+            transform: scale(0.98);
+        }
+
+        .btn-true {
+            background: #E8F5E9;
+            border-color: #66BB6A;
+            color: #2E7D32;
+        }
+
+        .btn-false {
+            background: #FFEBEE;
+            border-color: #EF5350;
+            color: #C62828;
+        }
+
+        /* 醫師衛教彈窗 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 1000;
+        }
+
+        .modal-box {
+            background: #FFF;
+            max-width: 440px;
+            width: 100%;
+            padding: 26px 22px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-title {
+            font-size: 1.35rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .text-right {
+            color: #2E7D32;
+        }
+
+        .text-wrong {
+            color: #C62828;
+        }
+
+        .modal-exp {
+            background: #FDF8F2;
+            padding: 14px;
+            border-radius: 12px;
+            text-align: left;
+            line-height: 1.6;
+            margin-bottom: 18px;
+            font-size: 0.95rem;
+        }
+
+        .btn-next {
+            background: #D49A6A;
+            color: white;
+            border: none;
+            padding: 13px 30px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="top-bar">
+        <div class="stage-badge">💬 第二關：長輩假訊息大破解 (<span id="q-progress">1</span> / {{ total_questions }})</div>
+        <div class="info-pill">👩 媽咪：{{ session.nickname }}</div>
+        <div class="info-pill">⭐ 積分：<span id="current-score">{{ session.score }}</span></div>
+    </div>
+
+    <div class="chat-window">
+        <div class="chat-header">👥 幸福一家人溫馨群組 (18)</div>
+        <div class="chat-body">
+            <div class="msg-row">
+                <div class="avatar">👵</div>
+                <div class="msg-content">
+                    <div class="sender-name">熱心的親戚長輩</div>
+                    <div id="myth-content" class="bubble">載入訊息中...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-area">
+            <p class="action-hint">幫媽咪判斷長輩說的這句話是真是假：</p>
+            <button type="button" class="btn-choice btn-true" onclick="submitMythChoice(true)">⭕ 這是真的</button>
+            <button type="button" class="btn-choice btn-false" onclick="submitMythChoice(false)">❌ 這是假的</button>
+        </div>
+    </div>
+
+    <div id="feedback-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div id="modal-result" class="modal-title"></div>
+            <div id="modal-explanation" class="modal-exp"></div>
+            <button type="button" class="btn-next" onclick="nextQuestion()">下一題 ➔</button>
+        </div>
+    </div>
+
+    {{ questions_data|json_script:"questions-json" }}
+    {% csrf_token %}
+
+    <script>
+        const rawEl = document.getElementById('questions-json');
+        const questions = rawEl ? JSON.parse(rawEl.textContent) : [];
+        const baseAnsweredCount = Number("{{ answered_count|default:0 }}");
+        let currentIndex = 0;
+        let isSubmitting = false;
+
+        function renderQuestion() {
+            if (!questions || questions.length === 0) {
+                document.getElementById('myth-content').innerText = "目前題庫沒有第二關題目喔！";
+                return;
+            }
+            if (currentIndex >= questions.length) {
+                window.location.href = "{% url 'result_page' %}";
+                return;
+            }
+            const q = questions[currentIndex];
+            document.getElementById('q-progress').innerText = baseAnsweredCount + currentIndex + 1;
+            document.getElementById('myth-content').innerText = q.content;
+        }
+
+        function submitMythChoice(userChoice) {
+            if (isSubmitting || !questions[currentIndex]) return;
+            isSubmitting = true;
+            const q = questions[currentIndex];
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+            fetch("{% url 'check_answer_api' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({
+                    question_id: q.id,
+                    user_choice: userChoice
+                })
+            })
+                .then(async res => {
+                    if (!res.ok) {
+                        throw new Error(`HTTP ${res.status}`);
+                    }
+                    return res.json();
+                })
+                .then(data => {
+                    const updatedScore = data.new_score ?? data.score ?? data.total_score;
+                    if (updatedScore !== undefined) {
+                        document.getElementById('current-score').innerText = updatedScore;
+                    }
+                    const titleEl = document.getElementById('modal-result');
+                    if (data.is_right) {
+                        titleEl.innerText = "🎉 答對了！觀念很棒喔！";
+                        titleEl.className = "modal-title text-right";
+                    } else {
+                        titleEl.innerText = "💡 差一點點！來看看醫師怎麼說：";
+                        titleEl.className = "modal-title text-wrong";
+                    }
+                    document.getElementById('modal-explanation').innerText = data.explanation;
+                    document.getElementById('feedback-modal').style.display = 'flex';
+                })
+                .catch(err => {
+                    isSubmitting = false;
+                    alert("送出失敗 (" + err.message + ")，請回首頁重新開始挑戰試試！");
+                });
+        }
+
+        function nextQuestion() {
+            document.getElementById('feedback-modal').style.display = 'none';
+            currentIndex++;
+            isSubmitting = false;
+            renderQuestion();
+        }
+
+        renderQuestion();
+    </script>
+</body>
+
+</html>

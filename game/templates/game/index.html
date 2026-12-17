@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>食來孕轉 - 孕期飲食衛教互動網</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            /* 關鍵：讓所有元素的寬度都包含邊框與內距，絕對不凸出 */
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #FDF8F2;
+            color: #5C4938;
+            margin: 0;
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 720px;
+            width: 100%;
+            background: #FFF;
+            padding: 32px;
+            border-radius: 24px;
+            box-shadow: 0 8px 24px rgba(92, 73, 56, 0.08);
+            text-align: center;
+        }
+
+        h1 {
+            color: #8C5A3C;
+            font-size: 2.2rem;
+            margin: 0 0 10px 0;
+        }
+
+        .subtitle {
+            color: #9E826B;
+            margin-bottom: 26px;
+            line-height: 1.6;
+            text-wrap: balance;
+            /* 自動平衡換行，避免單字掉在最後一行 */
+        }
+
+        /* 三大功能入口卡片 */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 26px;
+        }
+
+        .menu-card {
+            text-decoration: none;
+            color: #5C4938;
+            background: #FFF9F2;
+            border: 2px solid #EADBC8;
+            border-radius: 20px;
+            padding: 22px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-4px);
+            border-color: #D49A6A;
+            box-shadow: 0 8px 18px rgba(212, 154, 106, 0.2);
+            background: #FFF;
+        }
+
+        .menu-icon {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        .menu-title {
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: #8C5A3C;
+            margin-bottom: 8px;
+        }
+
+        .menu-desc {
+            font-size: 0.88rem;
+            color: #8A7563;
+            line-height: 1.5;
+            text-wrap: balance;
+            /* 解決「謠」、「譜」單字換行問題 */
+        }
+
+        /* 飲食速查小幫手 */
+        .search-section {
+            padding: 20px;
+            background: #FDF8F2;
+            border-radius: 18px;
+            border: 2px solid #EADBC8;
+            text-align: left;
+        }
+
+        .search-section h3 {
+            margin: 0 0 12px 0;
+            color: #8C5A3C;
+            font-size: 1.1rem;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            width: 100%;
+        }
+
+        .search-bar input {
+            flex: 1;
+            min-width: 0;
+            /* 關鍵：解除手機瀏覽器對 input 的預設最小寬度限制，按鈕就不會凸出去 */
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #E6D5C3;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .btn-search {
+            background: #8C5A3C;
+            color: white;
+            border: none;
+            padding: 0 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag-btn {
+            text-decoration: none;
+            font-size: 0.85rem;
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: #FFF;
+            color: #5C4938;
+            border: 1px solid #D49A6A;
+            transition: 0.2s;
+        }
+
+        .tag-btn:hover,
+        .tag-btn.active {
+            background: #D49A6A;
+            color: white;
+        }
+
+        .search-card {
+            background: #FFF;
+            padding: 14px;
+            border-radius: 12px;
+            margin-top: 12px;
+            border-left: 5px solid #D49A6A;
+        }
+
+        .badge-safe {
+            background: #E8F5E9;
+            color: #2E7D32;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .badge-avoid {
+            background: #FFEBEE;
+            color: #C62828;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .badge-myth {
+            background: #FFF3E0;
+            color: #EF6C00;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .badge-pick {
+            background: #FFF8E1;
+            color: #F57F17;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        /* 手機版專屬微調 (螢幕寬度小於 650px 時生效) */
+        @media (max-width: 650px) {
+            body {
+                padding: 12px 10px;
+            }
+
+            .container {
+                padding: 22px 16px;
+                border-radius: 20px;
+            }
+
+            h1 {
+                font-size: 1.85rem;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .menu-card {
+                padding: 18px 14px;
+            }
+
+            .search-section {
+                padding: 16px 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>✨ 食來孕轉 ✨</h1>
+        <p class="subtitle">專為新手孕媽咪設計的飲食衛教與居家備餐指南<br>選擇想體驗的功能開始吧！</p>
+
+        <!-- 三塊核心入口按鈕 -->
+        <div class="menu-grid">
+            <a href="{% url 'stage_lobby' 1 %}" class="menu-card">
+                <span class="menu-icon">🛒</span>
+                <div class="menu-title">孕媽咪採買趣</div>
+                <div class="menu-desc">拖曳食材進購物車或垃圾桶，避開飲食地雷</div>
+            </a>
+
+            <a href="{% url 'stage_lobby' 2 %}" class="menu-card">
+                <span class="menu-icon">💬</span>
+                <div class="menu-title">長輩假訊息破解</div>
+                <div class="menu-desc">破解家庭群組傳統迷思，醫師溫暖來闢謠</div>
+            </a>
+
+            <a href="{% url 'recipe_list' %}" class="menu-card">
+                <span class="menu-icon">🥗</span>
+                <div class="menu-title">請你跟我這樣吃</div>
+                <div class="menu-desc">依孕期初、中、後期推薦的安心居家食譜</div>
+            </a>
+        </div>
+
+        <!-- 孕期飲食速查小幫手 -->
+        <div class="search-section">
+            <h3>🔍 孕期飲食速查小幫手</h3>
+            <form method="GET" action="{% url 'index' %}" class="search-bar">
+                <input type="text" name="q" value="{{ keyword }}" placeholder="輸入食物或關鍵字（如：鮭魚、咖啡、螃蟹）">
+                <button type="submit" class="btn-search">查詢</button>
+            </form>
+
+            <div class="filter-tags">
+                <a href="?cat=safe" class="tag-btn {% if category == 'safe' %}active{% endif %}">✅ 安心採買清單</a>
+                <a href="?cat=avoid" class="tag-btn {% if category == 'avoid' %}active{% endif %}">❌ 孕期先避開</a>
+                <a href="?cat=myth" class="tag-btn {% if category == 'myth' %}active{% endif %}">💬 長輩迷思闢謠</a>
+                <a href="?cat=pick" class="tag-btn {% if category == 'pick' %}active{% endif %}">⚠️ 挑著吃／限量</a>
+                {% if search_results is not None %}
+                <a href="{% url 'index' %}" class="tag-btn" style="border-color:#A89685; color:#A89685;">清除條件</a>
+                {% endif %}
+            </div>
+
+            {% if search_results is not None %}
+            {% for item in search_results %}
+            <div class="search-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <strong>{{ item.title }}</strong>
+                    {% if item.badge_type == 'safe' %}
+                    <span class="badge-safe">✅ 安心吃</span>
+                    {% elif item.badge_type == 'avoid' %}
+                    <span class="badge-avoid">❌ 先避開</span>
+                    {% elif item.badge_type == 'pick' %}
+                    <span class="badge-pick">⚠️ 挑著吃</span>
+                    {% else %}
+                    <span class="badge-myth">💬 觀念解析</span>
+                    {% endif %}
+                </div>
+                <p style="margin:0; font-size:0.9rem; line-height:1.5;">{{ item.explanation }}</p>
+                {% if item.how_to_pick %}
+                <p style="margin:6px 0 0 0; font-size:0.88rem; line-height:1.5; color:#8C5A3C;">
+                    <strong>💡 挑選方式：</strong>{{ item.how_to_pick }}
+                </p>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div
+                style="text-align:center; padding: 16px 10px; background:#FFF; border-radius:12px; margin-top:12px; border:1px dashed #D49A6A;">
+                <p style="color:#8C5A3C; font-size:0.95rem; margin:0 0 10px 0;">
+                    找不到與「<strong>{{ keyword }}</strong>」相關的飲食資訊嗎？
+                </p>
+                {% if keyword %}
+                <button type="button" id="wish-btn-index"
+                    onclick="sendFoodWish('{{ keyword|escapejs }}', 'search', 'wish-btn-index')"
+                    style="background:#D49A6A; color:white; border:none; padding:8px 18px; border-radius:20px; font-size:0.9rem; font-weight:bold; cursor:pointer;">
+                    ➕ 許願將「{{ keyword }}」加入衛教庫
+                </button>
+                {% endif %}
+            </div>
+            {% endfor %}
+            {% endif %}
+        </div>
+        <div
+            style="margin-top: 22px; padding-top: 14px; border-top: 1px solid #EADBC8; font-size: 0.88rem; color: #9E826B;">
+            <a href="{% url 'references' %}" style="color: #8C5A3C; text-decoration: none; font-weight: bold;">📚
+                專業衛教資料來源</a>
+        </div>
+    </div>
+    {% csrf_token %}
+    <script>
+        function sendFoodWish(keyword, source, btnId) {
+            const btn = document.getElementById(btnId);
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            btn.disabled = true;
+            btn.innerText = '傳送中...';
+
+            fetch("{% url 'submit_wish_api' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({keyword: keyword, source: source})
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'ok') {
+                        btn.style.background = '#4CAF50';
+                        btn.innerText = `✅ 已加入許願池！（累計 ${data.wish_count} 人許願）`;
+                    }
+                });
+        }
+    </script>
+</body>
+
+</html>

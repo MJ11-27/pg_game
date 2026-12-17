@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>請你跟我這樣吃 - 孕期居家食譜</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #FDF8F2;
+            color: #5C4938;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 750px;
+            width: 100%;
+            background: #FFF;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(92, 73, 56, 0.08);
+            box-sizing: border-box;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .btn-back {
+            text-decoration: none;
+            color: #8C5A3C;
+            font-weight: bold;
+            background: #FDF8F2;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid #D49A6A;
+        }
+
+        h1 {
+            color: #8C5A3C;
+            text-align: center;
+            margin: 10px 0 5px 0;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #9E826B;
+            margin-bottom: 20px;
+        }
+
+        /* 孕期切換頁籤 */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            background: #FDF8F2;
+            color: #8C5A3C;
+            border: 2px solid #E6D5C3;
+            transition: 0.2s;
+        }
+
+        .tab-btn.active,
+        .tab-btn:hover {
+            background: #D49A6A;
+            color: white;
+            border-color: #D49A6A;
+        }
+
+        /* 搜尋欄 */
+        .search-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #E6D5C3;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            min-width: 0;
+        }
+
+        .search-box button {
+            background: #8C5A3C;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* 營養重點提示框 */
+        .guide-banner {
+            background: #FFF8E7;
+            border-left: 5px solid #D49A6A;
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .safety-note {
+            background: #FFEBEE;
+            color: #B71C1C;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            margin-bottom: 22px;
+        }
+
+        /* 可收合食譜卡片 (<details>) */
+        details.recipe-card {
+            border: 1.5px solid #EADBC8;
+            border-radius: 16px;
+            padding: 18px 20px;
+            margin-bottom: 14px;
+            background: #FFFCF8;
+            transition: all 0.2s;
+        }
+
+        details.recipe-card[open] {
+            border-color: #D49A6A;
+            box-shadow: 0 6px 16px rgba(212, 154, 106, 0.12);
+            background: #FFF;
+        }
+
+        /* 點擊標題列 (<summary>) */
+        summary.recipe-summary {
+            list-style: none;
+            cursor: pointer;
+            user-select: none;
+            outline: none;
+        }
+
+        summary.recipe-summary::-webkit-details-marker {
+            display: none;
+        }
+
+        /* 隱藏預設黑色小三角 */
+
+        .summary-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .recipe-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #8C5A3C;
+        }
+
+        .badge-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .time-badge {
+            background: #E8F5E9;
+            color: #2E7D32;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .toggle-pill {
+            background: #FDF3E7;
+            color: #B87D4E;
+            border: 1px solid #E6C8A8;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        details.recipe-card[open] .toggle-pill {
+            background: #D49A6A;
+            color: white;
+            border-color: #D49A6A;
+        }
+
+        /* 根據展開狀態自動切換按鈕文字 */
+        .toggle-pill::after {
+            content: "展開食譜 ▾";
+        }
+
+        details.recipe-card[open] .toggle-pill::after {
+            content: "收起內容 ▴";
+        }
+
+        .recipe-desc {
+            margin: 10px 0 0 0;
+            font-size: 0.95rem;
+            line-height: 1.55;
+            color: #6E5844;
+        }
+
+        /* 展開後的詳細食材與步驟區 */
+        .recipe-body {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px dashed #EADBC8;
+        }
+
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .recipe-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .box-sec {
+            background: #FDFBF7;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #F2E6D8;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .box-sec h4 {
+            margin: 0 0 8px 0;
+            color: #8C5A3C;
+        }
+
+        .tip-box {
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: #8C5A3C;
+            background: #FFF8E7;
+            padding: 10px 14px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <a href="{% url 'index' %}" class="btn-back">⬅ 回到首頁</a>
+            <span style="font-size:0.9rem; color:#9E826B;">孕期居家備餐指南</span>
+        </div>
+
+        <h1>🥗 請你跟我這樣吃</h1>
+        <p class="subtitle">點擊任一道料理即可展開詳細食材與烹飪步驟！</p>
+
+        <!-- 三孕期切換 -->
+        <div class="tabs">
+            <a href="?trimester=T1" class="tab-btn {% if selected_trimester == 'T1' %}active{% endif %}">🌱 懷孕初期</a>
+            <a href="?trimester=T2" class="tab-btn {% if selected_trimester == 'T2' %}active{% endif %}">🌿 懷孕中期</a>
+            <a href="?trimester=T3" class="tab-btn {% if selected_trimester == 'T3' %}active{% endif %}">🌾 懷孕後期</a>
+            <a href="?trimester=ALL" class="tab-btn {% if selected_trimester == 'ALL' %}active{% endif %}">🌟 前中後皆可</a>
+        </div>
+
+        <!-- 食材搜尋 -->
+        <form method="GET" action="{% url 'recipe_list' %}" class="search-box">
+            <input type="text" name="q" value="{{ keyword }}" placeholder="搜尋想吃的食材或料理（例如：鮭魚、豆腐、南瓜）">
+            <button type="submit">搜尋食譜</button>
+        </form>
+
+        <!-- 營養重點看板 -->
+        <div class="guide-banner">
+            <strong>📌 {{ guide.title }} — 營養重點：{{ guide.focus }}</strong><br>
+            <span>{{ guide.note }}</span>
+        </div>
+
+        <div class="safety-note">
+            ⚠️ <strong>食品安全提醒：</strong>所有肉類、魚類、貝類及蛋類均須充分煮熟，乳製品應選擇經殺菌處理的產品，蔬果須清洗乾淨，避免生熟食交叉污染。
+        </div>
+
+        <!-- 可收合食譜列表 -->
+        {% for r in recipes %}
+        <details class="recipe-card">
+            <summary class="recipe-summary">
+                <div class="summary-top">
+                    <span class="recipe-title">🍽️ {{ r.title }}</span>
+                    <div class="badge-group">
+                        {% if r.cook_time %}<span class="time-badge">⏱️ {{ r.cook_time }}</span>{% endif %}
+                        <span class="toggle-pill"></span>
+                    </div>
+                </div>
+                <p class="recipe-desc">{{ r.description }}</p>
+            </summary>
+
+            <div class="recipe-body">
+                {% if r.dish_image %}
+                <img src="{{ r.dish_image.url }}" alt="{{ r.title }}"
+                    style="max-width:100%; max-height:220px; border-radius:12px; margin-bottom:12px; display:block;">
+                {% endif %}
+
+                <div class="recipe-grid">
+                    <div class="box-sec">
+                        <h4>🛒 準備食材</h4>
+                        <div style="white-space: pre-line;">{{ r.ingredients }}</div>
+                    </div>
+                    <div class="box-sec">
+                        <h4>👩‍🍳 料理步驟</h4>
+                        <div style="white-space: pre-line;">{{ r.steps }}</div>
+                    </div>
+                </div>
+
+                {% if r.tips %}
+                <div class="tip-box">💡 <strong>貼心小提醒：</strong>{{ r.tips }}</div>
+                {% endif %}
+                <div style="margin-top: 14px; text-align: right;">
+                    <a href="https://www.youtube.com/results?search_query={{ r.title|urlencode }}+家常做法" target="_blank"
+                        rel="noopener noreferrer"
+                        style="display:inline-block; background:#FF9797; color:white; text-decoration:none; padding:8px 18px; border-radius:20px; font-size:0.9rem; font-weight:bold; box-shadow: 0 2px 6px rgba(255,0,0,0.2);">
+                        ▶️ YouTube 觀看「{{ r.title }}」教學做法
+                    </a>
+                </div>
+            </div>
+        </details>
+        {% empty %}
+        <div
+            style="text-align:center; padding: 24px 16px; background:#FFF9F2; border-radius:16px; border:1.5px dashed #D49A6A;">
+            <p style="color:#8C5A3C; font-size:1rem; margin:0 0 12px 0;">
+                目前食譜庫還沒有「<strong>{{ keyword }}</strong>」的相關料理喔！
+            </p>
+            {% if keyword %}
+            <button type="button" id="wish-btn-recipe"
+                onclick="sendFoodWish('{{ keyword|escapejs }}', 'recipe', 'wish-btn-recipe')"
+                style="background:#D49A6A; color:white; border:none; padding:10px 22px; border-radius:25px; font-size:0.95rem; font-weight:bold; cursor:pointer;">
+                ➕ 許願將「{{ keyword }}」加入推薦食譜庫
+            </button>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% csrf_token %}
+    <script>
+        function sendFoodWish(keyword, source, btnId) {
+            const btn = document.getElementById(btnId);
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            btn.disabled = true;
+            btn.innerText = '傳送中...';
+
+            fetch("{% url 'submit_wish_api' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({keyword: keyword, source: source})
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'ok') {
+                        btn.style.background = '#4CAF50';
+                        btn.innerText = `✅ 已加入許願池！（累計 ${data.wish_count} 人許願）`;
+                    }
+                });
+        }
+    </script>
+</body>
+
+</html>
