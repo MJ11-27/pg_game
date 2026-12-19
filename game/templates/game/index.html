@@ -305,19 +305,53 @@
                 {% endif %}
             </div>
             {% empty %}
+            {% if ai_answer %}
+            <div
+                style="margin-top: 12px; padding: 16px; background: #FFF9F2; border: 1px solid #EADBC8; border-left: 5px solid #D49A6A; border-radius: 14px; text-align: left; line-height: 1.6;">
+                <div style="font-weight: bold; color: #8C5A3C; margin-bottom: 6px;">
+                    🤖 AI 衛教小幫手即時整理（「{{ keyword }}」）
+                </div>
+                <div style="white-space: pre-line; font-size: 0.94rem; color: #5C4938;">{{ ai_answer }}</div>
+                <div style="margin-top: 10px; font-size: 0.8rem; color: #9E826B;">
+                    ※ 此為 AI 依據國健署原則即時生成，僅供參考，實際飲食仍請諮詢產檢醫師。
+                </div>
+                <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                    <a href="https://www.google.com/search?q=site:mammy.hpa.gov.tw+OR+site:hpa.gov.tw+{{ keyword|urlencode }}"
+                        target="_blank" rel="noopener noreferrer"
+                        style="display: inline-block; padding: 7px 14px; background: #FFF; border: 1px solid #8C5A3C; color: #8C5A3C; border-radius: 20px; text-decoration: none; font-size: 0.85rem; font-weight: bold;">
+                        🏛️ 在國健署／孕產兒關懷網查「{{ keyword }}」↗
+                    </a>
+                    {% if keyword %}
+                    <button type="button" id="wish-btn-index"
+                        onclick="sendFoodWish('{{ keyword|escapejs }}', 'search', 'wish-btn-index')"
+                        style="background:#D49A6A; color:white; border:none; padding:8px 16px; border-radius:20px; font-size:0.85rem; font-weight:bold; cursor:pointer;">
+                        ➕ 許願將「{{ keyword }}」加入衛教庫
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
             <div
                 style="text-align:center; padding: 16px 10px; background:#FFF; border-radius:12px; margin-top:12px; border:1px dashed #D49A6A;">
                 <p style="color:#8C5A3C; font-size:0.95rem; margin:0 0 10px 0;">
                     找不到與「<strong>{{ keyword }}</strong>」相關的飲食資訊嗎？
                 </p>
-                {% if keyword %}
-                <button type="button" id="wish-btn-index"
-                    onclick="sendFoodWish('{{ keyword|escapejs }}', 'search', 'wish-btn-index')"
-                    style="background:#D49A6A; color:white; border:none; padding:8px 18px; border-radius:20px; font-size:0.9rem; font-weight:bold; cursor:pointer;">
-                    ➕ 許願將「{{ keyword }}」加入衛教庫
-                </button>
-                {% endif %}
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;">
+                    {% if keyword %}
+                    <a href="https://health99.hpa.gov.tw/search?keyword={{ keyword|urlencode }}" target="_blank"
+                        rel="noopener noreferrer"
+                        style="display: inline-block; padding: 8px 16px; background: #FFF; border: 1px solid #8C5A3C; color: #8C5A3C; border-radius: 20px; text-decoration: none; font-size: 0.9rem; font-weight: bold;">
+                        🏛️ 去國健署健康九九查「{{ keyword }}」↗
+                    </a>
+                    <button type="button" id="wish-btn-index"
+                        onclick="sendFoodWish('{{ keyword|escapejs }}', 'search', 'wish-btn-index')"
+                        style="background:#D49A6A; color:white; border:none; padding:8px 18px; border-radius:20px; font-size:0.9rem; font-weight:bold; cursor:pointer;">
+                        ➕ 許願將「{{ keyword }}」加入衛教庫
+                    </button>
+                    {% endif %}
+                </div>
             </div>
+            {% endif %}
             {% endfor %}
             {% endif %}
         </div>

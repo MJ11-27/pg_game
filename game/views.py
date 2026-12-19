@@ -1,3 +1,4 @@
+import os
 import json
 import random
 from django.shortcuts import render, redirect, get_object_or_404
@@ -6,11 +7,46 @@ from django.views.decorators.http import require_POST
 from django.db.models import Q, Count
 from .models import MythQuestion, PlayerSession, AnswerRecord, Recipe, FoodWish, FoodGuide
 
+# 新增：安全引入 google-genai（就算本機沒裝也不會整個網站報錯）
+try:
+    from google import genai
+    from google.genai import types
+except ImportError:
+    genai = None
+
+
+def ask_gemini_about_food(food_name):
+    """呼叫 Gemini API 即時生成孕期飲食建議"""
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not genai or not api_key:
+        return None
+
+    try:
+        client = genai.Client(api_key=api_key)
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=f"孕婦可以吃「{food_name}」嗎？",
+            config=types.GenerateContentConfig(
+                system_instruction=(
+                    "你是《食來孕轉》孕期營養衛教助理。"
+                    "請依據台灣衛福部國健署與食藥署的孕期飲食原則，"
+                    "用溫暖、簡潔的條列方式回答：1.能不能吃 2.注意事項 3.建議吃法或份量。"
+                    "總字數控制在 150 字以內，最後提醒實際狀況仍須諮詢產檢醫師。"
+                ),
+                temperature=0.3,
+            ),
+        )
+        return response.text
+    except Exception:
+        return None
+
+
 # 1. 首頁：三大功能卡片 + 孕期飲食速查小幫手
 def index(request):
     keyword = request.GET.get('q', '').strip()
     category = request.GET.get('cat', '').strip()
     search_results = None
+    ai_answer = None  # 新增：存 Gemini 的即時回覆
 
     if keyword or category:
         results = []
@@ -68,10 +104,26 @@ def index(request):
 
         search_results = results
 
+        # C. 如果有輸入關鍵字，且資料庫查無結果（限制 15 字內防濫用）
+        if keyword and not results and len(keyword) <= 15:
+            ai_answer = ask_gemini_about_food(keyword)
+            # 順手寫入 FoodWish 讓後台知道有人查過這個食材
+            if ai_answer:
+                wish, created = FoodWish.objects.get_or_create(
+                    keyword=keyword,
+                    source='search',
+                    is_resolved=False,
+                    defaults={'wish_count': 1}
+                )
+                if not created:
+                    wish.wish_count += 1
+                    wish.save()
+
     return render(request, 'game/index.html', {
         'search_results': search_results,
         'keyword': keyword,
         'category': category,
+        'ai_answer': ai_answer,  # 傳給前端顯示
     })
 
 # 2. 各關卡專屬大廳（顯示開始按鈕 + 該關卡專屬排行榜）
