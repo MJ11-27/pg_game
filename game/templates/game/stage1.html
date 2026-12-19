@@ -231,6 +231,36 @@
             cursor: pointer;
             width: 100%;
         }
+
+        /* 答對時的圖案雨特效 */
+        .confetti-drop {
+            position: fixed;
+            top: -50px;
+            z-index: 9999;
+            /* 確保飄在彈窗前面，看起來更有臨場感 */
+            pointer-events: none;
+            /* 關鍵：滑鼠點得到下面的「下一題」按鈕 */
+            user-select: none;
+            animation-name: fallDown;
+            animation-timing-function: linear;
+            animation-fill-mode: forwards;
+        }
+
+        @keyframes fallDown {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+
+            85% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
     </style>
 </head>
 
@@ -410,6 +440,7 @@
                         }
                         const titleEl = document.getElementById('modal-result');
                         if (data.is_right) {
+                            triggerCelebrationRain();
                             titleEl.innerText = "🎉 答對了！觀念很棒喔！";
                             titleEl.className = "modal-title text-right";
                         } else {
@@ -435,6 +466,33 @@
 
             renderQuestion();
         });
+        // 產生答對圖案雨（可依關卡自訂 emoji，或換成自己的 <img>）
+        function triggerCelebrationRain() {
+            // 第一關可以放食物、第二關放彩帶愛心，或兩關共用這組
+            const items = ['🎉', '✨', '🌟', '💛', '🥦', '🥑', '👏', '🎊'];
+            const totalDrops = 35; // 掉落數量（想更澎湃可以改成 50）
+
+            for (let i = 0; i < totalDrops; i++) {
+                setTimeout(() => {
+                    const drop = document.createElement('div');
+                    drop.className = 'confetti-drop';
+                    drop.innerText = items[Math.floor(Math.random() * items.length)];
+
+                    // 隨機水平位置、大小與掉落速度
+                    drop.style.left = Math.random() * 100 + 'vw';
+                    drop.style.fontSize = (Math.random() * 18 + 20) + 'px';
+                    const duration = Math.random() * 1.5 + 1.8; // 1.8 ~ 3.3 秒
+                    drop.style.animationDuration = duration + 's';
+
+                    document.body.appendChild(drop);
+
+                    // 動畫結束後自動移除，避免網頁越跑越卡
+                    setTimeout(() => {
+                        drop.remove();
+                    }, duration * 1000 + 200);
+                }, i * 50); // 每 0.05 秒掉一個，才有像下雨一樣的連續感
+            }
+        }
     </script>
 </body>
 
