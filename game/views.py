@@ -261,11 +261,47 @@ def result_page(request):
     # 分別撈出第一關與第二關的作答明細
     stage1_records = session.records.select_related('question').filter(question__stage=1)
     stage2_records = session.records.select_related('question').filter(question__stage=2)
+
+    # 1. 依分數給予專屬稱號（滿分通常是兩關合計 100 分，或單關 50 分）
+    total_answered = stage1_records.count() + stage2_records.count()
+    right_count = session.records.filter(is_right=True).count()
+    wrong_count = total_answered - right_count
+
+    if total_answered > 0:
+        accuracy = right_count / total_answered
+    else:
+        accuracy = 0
+
+    if accuracy == 1.0 and total_answered > 0:
+        badge_title = "🏆 滿分營養師媽咪"
+        badge_desc = "太厲害了！所有飲食觀念與迷思都難不倒妳！"
+    elif accuracy >= 0.7:
+        badge_title = "🌟 精明採買小能手"
+        badge_desc = "大部分都答對了！再複習一下答錯的題目就滿分囉！"
+    else:
+        badge_title = "🌱 正在升級的新手媽咪"
+        badge_desc = "別氣餒，多看幾眼解析，馬上就能變身孕期飲食達人！"
+
+    # 2. 統計全站「玩家最常答錯 TOP 5 迷思」（用 Chart.js 畫圖）
+    top_wrong = (
+        AnswerRecord.objects
+        .filter(is_right=False)
+        .values('question__title')
+        .annotate(wrong_total=Count('id'))
+        .order_by('-wrong_total')[:5]
+    )
+    chart_labels = [item['question__title'] for item in top_wrong]
+    chart_values = [item['wrong_total'] for item in top_wrong]
     
     return render(request, 'game/result.html', {
         'session': session,
         'stage1_records': stage1_records,
         'stage2_records': stage2_records,
+        'badge_title': badge_title,
+        'badge_desc': badge_desc,
+        'wrong_count': wrong_count,
+        'chart_labels_json': json.dumps(chart_labels, ensure_ascii=False),
+        'chart_values_json': json.dumps(chart_values),
     })
 
 # 5. 修改玩家暱稱 (Update - 方便 Demo 展示修改功能)
