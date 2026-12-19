@@ -347,6 +347,118 @@
             border: 1px solid #EADBC8;
             padding: 5px 10px;
         }
+
+        /* 讓浮動列的「已選 X 道菜」可以點擊 */
+        .cart-view-btn {
+            background: transparent;
+            color: #FFF;
+            border: none;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            padding: 4px 6px;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        /* 採買車檢視彈窗 */
+        .cart-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(92, 73, 56, 0.45);
+            z-index: 1200;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .cart-modal-box {
+            background: #FFF;
+            width: 100%;
+            max-width: 460px;
+            max-height: 82vh;
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 12px 30px rgba(92, 73, 56, 0.25);
+        }
+
+        .cart-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1.5px solid #EADBC8;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+
+        .cart-modal-header h3 {
+            margin: 0;
+            color: #8C5A3C;
+            font-size: 1.15rem;
+        }
+
+        .cart-close-btn {
+            background: #FDF8F2;
+            border: 1px solid #EADBC8;
+            color: #8C5A3C;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .cart-modal-body {
+            overflow-y: auto;
+            flex: 1;
+            padding-right: 4px;
+        }
+
+        .cart-recipe-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #FFF9F2;
+            border: 1px solid #EADBC8;
+            border-radius: 12px;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            font-size: 0.92rem;
+            color: #5C4938;
+        }
+
+        .cart-remove-btn {
+            background: #FFEBEE;
+            color: #C62828;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 14px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .cart-preview-box {
+            margin-top: 12px;
+            background: #FDFBF7;
+            border: 1px dashed #D49A6A;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 0.88rem;
+            line-height: 1.6;
+            white-space: pre-line;
+            color: #5C4938;
+        }
+
+        .cart-modal-footer {
+            margin-top: 14px;
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
     </style>
 </head>
 
@@ -487,9 +599,37 @@
     </script>
     <!-- 浮動總採買清單列 -->
     <div id="floating-cart" class="floating-cart-bar">
-        <span id="cart-count-text">🛒 已選 0 道菜</span>
-        <button type="button" onclick="copyAllCart()">📋 複製總採買清單</button>
+        <button type="button" class="cart-view-btn" onclick="openCartModal()">
+            <span id="cart-count-text">🛒 已選 0 道菜</span>（檢視）
+        </button>
+        <button type="button" onclick="copyAllCart()">📋 複製清單</button>
         <button type="button" class="btn-clear-cart" onclick="clearCart()">清空</button>
+    </div>
+
+    <!-- 採買車明細彈窗 -->
+    <div id="cart-modal" class="cart-modal-overlay" onclick="if(event.target === this) closeCartModal()">
+        <div class="cart-modal-box">
+            <div class="cart-modal-header">
+                <h3>🛒 我的採買車</h3>
+                <button type="button" class="cart-close-btn" onclick="closeCartModal()">✕</button>
+            </div>
+            <div class="cart-modal-body">
+                <div style="font-weight: bold; color: #8C5A3C; margin-bottom: 8px; font-size: 0.92rem;">
+                    已選料理（點「移除」可取消）：
+                </div>
+                <div id="cart-recipe-list"></div>
+
+                <div style="font-weight: bold; color: #8C5A3C; margin-top: 14px; font-size: 0.92rem;">
+                    📊 合併後總採買清單預覽：
+                </div>
+                <div id="cart-merged-preview" class="cart-preview-box"></div>
+            </div>
+            <div class="cart-modal-footer">
+                <button type="button" class="btn-copy-ing" onclick="clearCart(); closeCartModal();">清空全部</button>
+                <button type="button" class="btn-cart-toggle added" style="border:none;" onclick="copyAllCart()">📋
+                    一鍵複製到 LINE</button>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -643,6 +783,63 @@
                 btn.innerText = '🛒 加入採買車';
             });
             updateCartBar();
+        }
+        function openCartModal() {
+            renderCartModal();
+            document.getElementById('cart-modal').style.display = 'flex';
+        }
+
+        function closeCartModal() {
+            document.getElementById('cart-modal').style.display = 'none';
+        }
+
+        function renderCartModal() {
+            const listEl = document.getElementById('cart-recipe-list');
+            const previewEl = document.getElementById('cart-merged-preview');
+
+            if (cartMap.size === 0) {
+                listEl.innerHTML = '<div style="color:#9E826B; text-align:center; padding:12px 0;">購物車目前是空的喔！</div>';
+                previewEl.innerText = '尚無食材';
+                return;
+            }
+
+            listEl.innerHTML = '';
+            cartMap.forEach((_, title) => {
+                const row = document.createElement('div');
+                row.className = 'cart-recipe-item';
+
+                const nameSpan = document.createElement('span');
+                nameSpan.innerText = `🍽️ ${title}`;
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'cart-remove-btn';
+                removeBtn.innerText = '✕ 移除';
+                removeBtn.onclick = () => removeFromCart(title);
+
+                row.appendChild(nameSpan);
+                row.appendChild(removeBtn);
+                listEl.appendChild(row);
+            });
+
+            previewEl.innerText = mergeIngredients(cartMap);
+        }
+
+        function removeFromCart(title) {
+            cartMap.delete(title);
+            // 同步把頁面上對應食譜卡片的按鈕復原成「加入採買車」
+            document.querySelectorAll('.btn-cart-toggle').forEach(btn => {
+                if (btn.dataset.title === title) {
+                    btn.classList.remove('added');
+                    btn.innerText = '🛒 加入採買車';
+                }
+            });
+            updateCartBar();
+            if (cartMap.size === 0) {
+                closeCartModal();
+            } else {
+                renderCartModal();
+            }
         }
     </script>
 </body>
