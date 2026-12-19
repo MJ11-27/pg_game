@@ -32,11 +32,14 @@ def ask_gemini_about_food(food_name):
                     "請依據台灣衛福部國健署與食藥署的孕期飲食原則，"
                     "用溫暖、簡潔的條列方式回答：1.能不能吃 2.注意事項 3.建議吃法或份量。"
                     "總字數控制在 150 字以內，最後提醒實際狀況仍須諮詢產檢醫師。"
+                    "請使用純文字輸出，不要使用任何 Markdown 符號（例如 *、**、#）。"
                 ),
                 temperature=0.3,
             ),
         )
-        return response.text
+        # 雙重保險：把可能殘留的星號清掉，條列改成乾淨的圓點
+        text = response.text.replace("**", "").replace("* ", "• ").replace("*", "")
+        return text.strip()
     except Exception:
         return None
 
