@@ -235,6 +235,76 @@
                 padding: 16px 14px;
             }
         }
+
+        /* 孕期週數小管家 */
+        .week-helper {
+            background: #FFF8E7;
+            border: 2px solid #E6C8A8;
+            border-radius: 18px;
+            padding: 16px 18px;
+            margin-bottom: 22px;
+            text-align: left;
+        }
+
+        .week-helper-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .week-input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .week-input-group input {
+            width: 72px;
+            padding: 7px 10px;
+            border: 2px solid #D49A6A;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            text-align: center;
+            outline: none;
+            background: #FFF;
+            color: #5C4938;
+            font-weight: bold;
+        }
+
+        .btn-week-go {
+            background: #D49A6A;
+            color: #FFF;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .week-result {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed #E6C8A8;
+            display: none;
+            line-height: 1.55;
+            font-size: 0.92rem;
+            color: #5C4938;
+        }
+
+        .week-recipe-link {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 7px 16px;
+            background: #8C5A3C;
+            color: #FFF;
+            text-decoration: none;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            font-weight: bold;
+        }
     </style>
 </head>
 
@@ -262,6 +332,20 @@
                 <div class="menu-title">請你跟我這樣吃</div>
                 <div class="menu-desc">依孕期初、中、後期推薦的安心居家食譜</div>
             </a>
+        </div>
+
+        <!-- 個人化孕期週數小管家 -->
+        <div class="week-helper">
+            <div class="week-helper-top">
+                <strong style="color: #8C5A3C; font-size: 1rem;">🤰 孕期週數小管家</strong>
+                <div class="week-input-group">
+                    <span style="font-size: 0.9rem;">目前第</span>
+                    <input type="number" id="preg-week-input" min="1" max="42" placeholder="如 16">
+                    <span style="font-size: 0.9rem;">週</span>
+                    <button type="button" class="btn-week-go" onclick="savePregnancyWeek()">查詢分期</button>
+                </div>
+            </div>
+            <div id="week-result" class="week-result"></div>
         </div>
 
         <!-- 孕期飲食速查小幫手 -->
@@ -385,6 +469,60 @@
                     }
                 });
         }
+        function renderWeekResult(week) {
+            const box = document.getElementById('week-result');
+            let stage = '';
+            let trimester = '';
+            let focus = '';
+            let tip = '';
+
+            if (week < 13) {
+                stage = '懷孕初期（未滿 13 週）';
+                trimester = 'T1';
+                focus = '葉酸、蛋白質、鐵、碘、維生素 B12';
+                tip = '此時容易孕吐或食慾不佳，建議少量多餐、以清淡好消化的原型食材為主。';
+            } else if (week < 29) {
+                stage = '懷孕中期（13～未滿 29 週）';
+                trimester = 'T2';
+                focus = '蛋白質、鈣質、DHA、維生素 D';
+                tip = '胎兒進入加速成長階段，適合著重骨骼與大腦神經發育所需的營養。';
+            } else {
+                stage = '懷孕後期（29 週以上）';
+                trimester = 'T3';
+                focus = '鐵質、維生素 C、鈣質、膳食纖維';
+                tip = '衝刺期記得補充鐵質與膳食纖維，幫助預防便祕、水腫及腸胃脹氣。';
+            }
+
+            box.style.display = 'block';
+            box.innerHTML = `
+                <div>目前是 <strong>${stage}</strong>（第 ${week} 週）！</div>
+                <div style="margin-top:4px; color:#8C5A3C;"><strong>建議補充重點：</strong>${focus}</div>
+                <div style="margin-top:2px; font-size:0.88rem; color:#6E5844;">${tip}</div>
+                <a href="{% url 'recipe_list' %}?trimester=${trimester}" class="week-recipe-link">
+                    🥗 看本週最適合的「${stage.slice(0, 4)}」推薦食譜 ➔
+                </a>
+            `;
+        }
+
+        function savePregnancyWeek() {
+            const input = document.getElementById('preg-week-input');
+            const week = parseInt(input.value, 10);
+            if (!week || week < 1 || week > 42) {
+                alert('請輸入 1 到 42 之間的懷孕週數喔！');
+                return;
+            }
+            localStorage.setItem('preg_week', week);
+            renderWeekResult(week);
+        }
+
+        // 頁面載入時，如果之前輸入過週數，自動幫她顯示
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedWeek = parseInt(localStorage.getItem('preg_week'), 10);
+            if (savedWeek >= 1 && savedWeek <= 42) {
+                document.getElementById('preg-week-input').value = savedWeek;
+                renderWeekResult(savedWeek);
+            }
+        });
     </script>
 </body>
 
