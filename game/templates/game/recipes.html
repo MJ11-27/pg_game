@@ -549,17 +549,90 @@
             }
         }
 
+        // 智慧合併重複食材
+        function mergeIngredients(cartMap) {
+            // key: 食材名稱, value: { units: Map(單位 -> 總數量), notes: Set(非數字描述) }
+            const merged = new Map();
+
+            cartMap.forEach((ingredientsText) => {
+                // 依換行拆成單項食材
+                const lines = ingredientsText.split(/\r?\n/);
+
+                lines.forEach(rawLine => {
+                    // 去掉開頭的項目符號（例如 -、•、1.、*）與前後空白
+                    const line = rawLine.replace(/^[\s\-•·*、\d\.]+/, '').trim();
+                    if (!line) return;
+
+                    // 嘗試解析：「食材名稱 數量 單位」
+                    // 例如：雞蛋 2 顆、鮭魚 150g、豆腐 1 盒、青蔥 適量
+                    const match = line.match(/^([^\d\s]+)\s*(\d+(?:\.\d+)?)\s*(.*)$/);
+
+                    if (match) {
+                        const name = match[1].trim();
+                        const qty = parseFloat(match[2]);
+                        const unit = (match[3] || '').trim() || '份';
+
+                        if (!merged.has(name)) {
+                            merged.set(name, {units: new Map(), notes: new Set()});
+                        }
+                        const item = merged.get(name);
+                        item.units.set(unit, (item.units.get(unit) || 0) + qty);
+                    } else {
+                        // 如果沒有數字（例如：鹽 適量、黑胡椒 少許）
+                        const parts = line.split(/[\s:：]+/);
+                        const name = parts[0].trim();
+                        const note = parts.slice(1).join(' ').trim();
+
+                        if (!name) return;
+                        if (!merged.has(name)) {
+                            merged.set(name, {units: new Map(), notes: new Set()});
+                        }
+                        if (note) {
+                            merged.get(name).notes.add(note);
+                        }
+                    }
+                });
+            });
+
+            // 整理成好讀的清單文字
+            const resultLines = [];
+            merged.forEach((data, name) => {
+                const qtyParts = [];
+                data.units.forEach((total, unit) => {
+                    // 避免出現 1.500000001 這種浮點數尾巴
+                    const cleanTotal = Number.isInteger(total) ? total : parseFloat(total.toFixed(1));
+                    qtyParts.push(`${cleanTotal} ${unit}`);
+                });
+
+                const noteParts = Array.from(data.notes);
+                let detail = '';
+                if (qtyParts.length > 0 && noteParts.length > 0) {
+                    detail = `${qtyParts.join(' + ')}（${noteParts.join('、')}）`;
+                } else if (qtyParts.length > 0) {
+                    detail = qtyParts.join(' + ');
+                } else if (noteParts.length > 0) {
+                    detail = noteParts.join('、');
+                }
+
+                resultLines.push(detail ? `• ${name}：${detail}` : `• ${name}`);
+            });
+
+            return resultLines.join('\n');
+        }
+
         // 一鍵複製合併後的總採買清單
         function copyAllCart() {
-            let output = `🛒【食來孕轉】合併採買清單（共 ${cartMap.size} 道料理）\n`;
+            const titles = Array.from(cartMap.keys()).join('、');
+            const mergedText = mergeIngredients(cartMap);
+
+            let output = `🛒【食來孕轉】總採買清單（共 ${cartMap.size} 道料理）\n`;
+            output += `料理：${titles}\n`;
             output += `--------------------\n`;
-            cartMap.forEach((ingredients, title) => {
-                output += `🍽️ ${title}\n${ingredients}\n\n`;
-            });
-            output += `（可直接貼到 LINE 記事本或群組買菜用！）`;
+            output += `${mergedText}\n\n`;
+            output += `（已自動合併重複食材，可直接貼到 LINE 買菜用！）`;
 
             copyText(output, () => {
-                alert(`✅ 已複製 ${cartMap.size} 道料理的總採買清單，可以直接貼到 LINE 囉！`);
+                alert(`✅ 已複製並合併 ${cartMap.size} 道料理的總採買清單，可以直接貼到 LINE 囉！`);
             });
         }
 
