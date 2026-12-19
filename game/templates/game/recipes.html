@@ -267,6 +267,86 @@
             padding: 10px 14px;
             border-radius: 10px;
         }
+
+        .action-row {
+            margin-top: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .btn-copy-ing {
+            background: #FFF;
+            color: #8C5A3C;
+            border: 1.5px solid #D49A6A;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-copy-ing:hover {
+            background: #FDF3E7;
+        }
+
+        .btn-cart-toggle {
+            background: #FDF8F2;
+            color: #8C5A3C;
+            border: 1.5px dashed #D49A6A;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-cart-toggle.added {
+            background: #D49A6A;
+            color: #FFF;
+            border-style: solid;
+        }
+
+        /* 底部浮動採買車列 */
+        .floating-cart-bar {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #8C5A3C;
+            color: #FFF;
+            padding: 10px 16px;
+            border-radius: 30px;
+            box-shadow: 0 8px 20px rgba(92, 73, 56, 0.35);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 999;
+            max-width: 92vw;
+            white-space: nowrap;
+        }
+
+        .floating-cart-bar button {
+            background: #FFF;
+            color: #8C5A3C;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .floating-cart-bar .btn-clear-cart {
+            background: transparent;
+            color: #EADBC8;
+            border: 1px solid #EADBC8;
+            padding: 5px 10px;
+        }
     </style>
 </head>
 
@@ -338,11 +418,21 @@
                 {% if r.tips %}
                 <div class="tip-box">💡 <strong>貼心小提醒：</strong>{{ r.tips }}</div>
                 {% endif %}
-                <div style="margin-top: 14px; text-align: right;">
+                <div class="action-row">
+                    <button type="button" class="btn-copy-ing" data-title="{{ r.title|escape }}"
+                        data-ingredients="{{ r.ingredients|escape }}" onclick="copySingleRecipe(this)">
+                        📋 複製採買清單
+                    </button>
+
+                    <button type="button" class="btn-cart-toggle" data-title="{{ r.title|escape }}"
+                        data-ingredients="{{ r.ingredients|escape }}" onclick="toggleCart(this)">
+                        🛒 加入採買車
+                    </button>
+
                     <a href="https://www.youtube.com/results?search_query={{ r.title|urlencode }}+家常做法" target="_blank"
                         rel="noopener noreferrer"
-                        style="display:inline-block; background:#FF9797; color:white; text-decoration:none; padding:8px 18px; border-radius:20px; font-size:0.9rem; font-weight:bold; box-shadow: 0 2px 6px rgba(255,0,0,0.2);">
-                        ▶️ YouTube 觀看「{{ r.title }}」教學做法
+                        style="display:inline-block; background:#FF9797; color:white; text-decoration:none; padding:8px 16px; border-radius:20px; font-size:0.88rem; font-weight:bold; box-shadow: 0 2px 6px rgba(255,0,0,0.2);">
+                        ▶️ YouTube 教學
                     </a>
                 </div>
             </div>
@@ -393,6 +483,93 @@
                         btn.innerText = `✅ 已加入許願池！（累計 ${data.wish_count} 人許願）`;
                     }
                 });
+        }
+    </script>
+    <!-- 浮動總採買清單列 -->
+    <div id="floating-cart" class="floating-cart-bar">
+        <span id="cart-count-text">🛒 已選 0 道菜</span>
+        <button type="button" onclick="copyAllCart()">📋 複製總採買清單</button>
+        <button type="button" class="btn-clear-cart" onclick="clearCart()">清空</button>
+    </div>
+
+    <script>
+        const cartMap = new Map(); // key: 食譜標題, value: 食材文字
+
+        function copyText(text, onSuccess) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(onSuccess);
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                onSuccess();
+            }
+        }
+
+        // 複製單道菜的採買清單
+        function copySingleRecipe(btn) {
+            const title = btn.dataset.title;
+            const ingredients = btn.dataset.ingredients.trim();
+            const text = `🛒【食來孕轉】${title} 採買清單\n${ingredients}\n\n（可直接貼到 LINE 記事本或群組）`;
+            copyText(text, () => {
+                const oldText = btn.innerText;
+                btn.innerText = '✅ 已複製！';
+                setTimeout(() => {btn.innerText = oldText;}, 1600);
+            });
+        }
+
+        // 加入 / 移除採買車
+        function toggleCart(btn) {
+            const title = btn.dataset.title;
+            const ingredients = btn.dataset.ingredients.trim();
+
+            if (cartMap.has(title)) {
+                cartMap.delete(title);
+                btn.classList.remove('added');
+                btn.innerText = '🛒 加入採買車';
+            } else {
+                cartMap.set(title, ingredients);
+                btn.classList.add('added');
+                btn.innerText = '✅ 已在採買車';
+            }
+            updateCartBar();
+        }
+
+        function updateCartBar() {
+            const bar = document.getElementById('floating-cart');
+            const text = document.getElementById('cart-count-text');
+            if (cartMap.size > 0) {
+                bar.style.display = 'flex';
+                text.innerText = `🛒 已選 ${cartMap.size} 道菜`;
+            } else {
+                bar.style.display = 'none';
+            }
+        }
+
+        // 一鍵複製合併後的總採買清單
+        function copyAllCart() {
+            let output = `🛒【食來孕轉】合併採買清單（共 ${cartMap.size} 道料理）\n`;
+            output += `--------------------\n`;
+            cartMap.forEach((ingredients, title) => {
+                output += `🍽️ ${title}\n${ingredients}\n\n`;
+            });
+            output += `（可直接貼到 LINE 記事本或群組買菜用！）`;
+
+            copyText(output, () => {
+                alert(`✅ 已複製 ${cartMap.size} 道料理的總採買清單，可以直接貼到 LINE 囉！`);
+            });
+        }
+
+        function clearCart() {
+            cartMap.clear();
+            document.querySelectorAll('.btn-cart-toggle').forEach(btn => {
+                btn.classList.remove('added');
+                btn.innerText = '🛒 加入採買車';
+            });
+            updateCartBar();
         }
     </script>
 </body>
