@@ -467,31 +467,40 @@
 
             renderQuestion();
         });
-        // 產生答對圖案雨（可依關卡自訂 emoji，或換成自己的 <img>）
-        function triggerCelebrationRain() {
-            // 第一關可以放食物、第二關放彩帶愛心，或兩關共用這組
-            const items = ['🎉', '✨', '🌟', '💛', '🥦', '🥑', '👏', '🎊'];
-            const totalDrops = 35; // 掉落數量（想更澎湃可以改成 50）
+        // 產生答對圖案雨：有上傳食物圖片就掉圖片，沒有就掉表情符號
+        function triggerCelebrationRain(imageUrl) {
+            const fallbackEmojis = ['🎉', '✨', '🌟', '💛', '👏', '🎊'];
+            const totalDrops = 30; // 掉落數量（想更澎湃可以調高到 45）
 
             for (let i = 0; i < totalDrops; i++) {
                 setTimeout(() => {
-                    const drop = document.createElement('div');
-                    drop.className = 'confetti-drop';
-                    drop.innerText = items[Math.floor(Math.random() * items.length)];
+                    let drop;
+                    if (imageUrl) {
+                        // 後台有上傳圖片 ➔ 直接掉該題的圖片！
+                        drop = document.createElement('img');
+                        drop.src = imageUrl;
+                        const size = Math.random() * 24 + 34; // 圖片大小 34px ~ 58px
+                        drop.style.width = size + 'px';
+                        drop.style.height = 'auto';
+                    } else {
+                        // 沒上傳圖片（例如第二關）➔ 改掉表情符號
+                        drop = document.createElement('div');
+                        drop.innerText = fallbackEmojis[Math.floor(Math.random() * fallbackEmojis.length)];
+                        drop.style.fontSize = (Math.random() * 18 + 20) + 'px';
+                    }
 
-                    // 隨機水平位置、大小與掉落速度
+                    drop.className = 'confetti-drop';
                     drop.style.left = Math.random() * 100 + 'vw';
-                    drop.style.fontSize = (Math.random() * 18 + 20) + 'px';
                     const duration = Math.random() * 1.5 + 1.8; // 1.8 ~ 3.3 秒
                     drop.style.animationDuration = duration + 's';
 
                     document.body.appendChild(drop);
 
-                    // 動畫結束後自動移除，避免網頁越跑越卡
+                    // 動畫結束後自動移除
                     setTimeout(() => {
                         drop.remove();
                     }, duration * 1000 + 200);
-                }, i * 50); // 每 0.05 秒掉一個，才有像下雨一樣的連續感
+                }, i * 50);
             }
         }
     </script>
