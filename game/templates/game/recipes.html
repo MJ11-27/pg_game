@@ -633,7 +633,24 @@
     </div>
 
     <script>
-        const cartMap = new Map(); // key: 食譜標題, value: 食材文字
+        const CART_STORAGE_KEY = 'pg_recipe_cart';
+
+        // 從 localStorage 還原已選的食譜（切換孕期或搜尋時才不會不見）
+        function loadCartFromStorage() {
+            try {
+                const raw = localStorage.getItem(CART_STORAGE_KEY);
+                return raw ? new Map(JSON.parse(raw)) : new Map();
+            } catch (e) {
+                return new Map();
+            }
+        }
+
+        // 把目前的採買車存回 localStorage
+        function saveCartToStorage() {
+            localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(Array.from(cartMap.entries())));
+        }
+
+        const cartMap = loadCartFromStorage(); // key: 食譜標題, value: 食材文字
 
         function copyText(text, onSuccess) {
             if (navigator.clipboard && window.isSecureContext) {
@@ -675,6 +692,7 @@
                 btn.classList.add('added');
                 btn.innerText = '✅ 已在採買車';
             }
+            saveCartToStorage();
             updateCartBar();
         }
 
@@ -691,20 +709,15 @@
 
         // 智慧合併重複食材
         function mergeIngredients(cartMap) {
-            // key: 食材名稱, value: { units: Map(單位 -> 總數量), notes: Set(非數字描述) }
             const merged = new Map();
 
             cartMap.forEach((ingredientsText) => {
-                // 依換行拆成單項食材
                 const lines = ingredientsText.split(/\r?\n/);
 
                 lines.forEach(rawLine => {
-                    // 去掉開頭的項目符號（例如 -、•、1.、*）與前後空白
                     const line = rawLine.replace(/^[\s\-•·*、\d\.]+/, '').trim();
                     if (!line) return;
 
-                    // 嘗試解析：「食材名稱 數量 單位」
-                    // 例如：雞蛋 2 顆、鮭魚 150g、豆腐 1 盒、青蔥 適量
                     const match = line.match(/^([^\d\s]+)\s*(\d+(?:\.\d+)?)\s*(.*)$/);
 
                     if (match) {
@@ -718,7 +731,6 @@
                         const item = merged.get(name);
                         item.units.set(unit, (item.units.get(unit) || 0) + qty);
                     } else {
-                        // 如果沒有數字（例如：鹽 適量、黑胡椒 少許）
                         const parts = line.split(/[\s:：]+/);
                         const name = parts[0].replace(/[:：\s]+$/, '').trim();
                         const note = parts.slice(1).join(' ').trim();
@@ -734,12 +746,10 @@
                 });
             });
 
-            // 整理成好讀的清單文字
             const resultLines = [];
             merged.forEach((data, name) => {
                 const qtyParts = [];
                 data.units.forEach((total, unit) => {
-                    // 避免出現 1.500000001 這種浮點數尾巴
                     const cleanTotal = Number.isInteger(total) ? total : parseFloat(total.toFixed(1));
                     qtyParts.push(`${cleanTotal} ${unit}`);
                 });
@@ -778,12 +788,14 @@
 
         function clearCart() {
             cartMap.clear();
+            saveCartToStorage();
             document.querySelectorAll('.btn-cart-toggle').forEach(btn => {
                 btn.classList.remove('added');
                 btn.innerText = '🛒 加入採買車';
             });
             updateCartBar();
         }
+
         function openCartModal() {
             renderCartModal();
             document.getElementById('cart-modal').style.display = 'flex';
@@ -827,7 +839,7 @@
 
         function removeFromCart(title) {
             cartMap.delete(title);
-            // 同步把頁面上對應食譜卡片的按鈕復原成「加入採買車」
+            saveCartToStorage();
             document.querySelectorAll('.btn-cart-toggle').forEach(btn => {
                 if (btn.dataset.title === title) {
                     btn.classList.remove('added');
@@ -841,6 +853,17 @@
                 renderCartModal();
             }
         }
+
+        // 頁面載入（或切換孕期頁籤）時，自動還原按鈕與底部浮動列狀態
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.btn-cart-toggle').forEach(btn => {
+                if (cartMap.has(btn.dataset.title)) {
+                    btn.classList.add('added');
+                    btn.innerText = '✅ 已在採買車';
+                }
+            });
+            updateCartBar();
+        });
     </script>
 </body>
 
