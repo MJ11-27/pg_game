@@ -568,7 +568,7 @@
                     const match = line.match(/^([^\d\s]+)\s*(\d+(?:\.\d+)?)\s*(.*)$/);
 
                     if (match) {
-                        const name = match[1].trim();
+                        const name = match[1].replace(/[:：\s]+$/, '').trim();
                         const qty = parseFloat(match[2]);
                         const unit = (match[3] || '').trim() || '份';
 
@@ -580,7 +580,7 @@
                     } else {
                         // 如果沒有數字（例如：鹽 適量、黑胡椒 少許）
                         const parts = line.split(/[\s:：]+/);
-                        const name = parts[0].trim();
+                        const name = parts[0].replace(/[:：\s]+$/, '').trim();
                         const note = parts.slice(1).join(' ').trim();
 
                         if (!name) return;
