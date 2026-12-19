@@ -350,15 +350,22 @@
         {% empty %}
         <div
             style="text-align:center; padding: 24px 16px; background:#FFF9F2; border-radius:16px; border:1.5px dashed #D49A6A;">
-            <p style="color:#8C5A3C; font-size:1rem; margin:0 0 12px 0;">
+            <p style="color:#8C5A3C; font-size:1rem; margin:0 0 14px 0;">
                 目前食譜庫還沒有「<strong>{{ keyword }}</strong>」的相關料理喔！
             </p>
             {% if keyword %}
-            <button type="button" id="wish-btn-recipe"
-                onclick="sendFoodWish('{{ keyword|escapejs }}', 'recipe', 'wish-btn-recipe')"
-                style="background:#D49A6A; color:white; border:none; padding:10px 22px; border-radius:25px; font-size:0.95rem; font-weight:bold; cursor:pointer;">
-                ➕ 許願將「{{ keyword }}」加入推薦食譜庫
-            </button>
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+                <a href="https://www.google.com/search?q=site:mammy.hpa.gov.tw+OR+site:hpa.gov.tw+{{ keyword|urlencode }}"
+                    target="_blank" rel="noopener noreferrer"
+                    style="display: inline-block; padding: 10px 20px; background: #FFF; border: 1px solid #8C5A3C; color: #8C5A3C; border-radius: 25px; text-decoration: none; font-size: 0.95rem; font-weight: bold;">
+                    🏛️ 去國健署／孕產兒關懷網查「{{ keyword }}」↗
+                </a>
+                <button type="button" id="wish-btn-recipe"
+                    onclick="sendFoodWish('{{ keyword|escapejs }}', 'recipe', 'wish-btn-recipe')"
+                    style="background:#D49A6A; color:white; border:none; padding:10px 22px; border-radius:25px; font-size:0.95rem; font-weight:bold; cursor:pointer;">
+                    ➕ 許願將「{{ keyword }}」加入推薦食譜庫
+                </button>
+            </div>
             {% endif %}
         </div>
         {% endfor %}
