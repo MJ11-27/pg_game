@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="zh-Hant">
 
@@ -351,7 +352,7 @@
                     }
                     const titleEl = document.getElementById('modal-result');
                     if (data.is_right) {
-                        triggerCelebrationRain();
+                        triggerCelebrationRain(q.image);
                         titleEl.innerText = "🎉 答對了！觀念很棒喔！";
                         titleEl.className = "modal-title text-right";
                     } else {
