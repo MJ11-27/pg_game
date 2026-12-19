@@ -262,6 +262,16 @@
                 opacity: 0;
             }
         }
+
+        .zone-img {
+            width: 58px;
+            height: 58px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto 6px auto;
+            pointer-events: none;
+            /* 關鍵：才不會干擾滑鼠拖曳與手機觸控 */
+        }
     </style>
 </head>
 
@@ -283,12 +293,12 @@
 
         <div class="drop-zones">
             <div id="zone-cart" class="zone zone-cart">
-                <span class="zone-icon">🛒</span>
+                <img src="{% static 'game/images/cart.png' %}" alt="購物車" class="zone-img">
                 <div class="zone-title">放進購物車</div>
                 <div class="zone-sub">孕期可安心適量攝取</div>
             </div>
             <div id="zone-trash" class="zone zone-trash">
-                <span class="zone-icon">🗑️</span>
+                <img src="{% static 'game/images/trashcannot.png' %}" alt="垃圾桶" class="zone-img">
                 <div class="zone-title">丟進垃圾桶</div>
                 <div class="zone-sub">孕期應避免或有風險</div>
             </div>
