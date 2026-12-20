@@ -400,13 +400,15 @@
             {% if ai_answer %}
             <div
                 style="margin-top: 12px; padding: 16px; background: #FFF9F2; border: 1px solid #EADBC8; border-left: 5px solid #D49A6A; border-radius: 14px; text-align: left; line-height: 1.6;">
-                <div style="font-weight: bold; color: #8C5A3C; margin-bottom: 6px;">
+                <div style="font-weight: bold; color: #8C5A3C; margin-bottom: 8px;">
                     🤖 AI 衛教小幫手即時整理（「{{ keyword }}」）
                 </div>
-                <div style="white-space: pre-line; font-size: 0.94rem; color: #5C4938;">{{ ai_answer }}</div>
-                <div style="margin-top: 10px; font-size: 0.8rem; color: #9E826B;">
-                    ※ 此為 AI 依據國健署原則即時生成，僅供參考，實際飲食仍請諮詢產檢醫師。
+                <div
+                    style="background:#FFF8E7; border-left:4px solid #F59E0B; padding:10px 14px; border-radius:8px; margin-bottom:10px; font-size:0.86rem; color:#92400E;">
+                    ⚠️ <strong>AI 輔助參考（非正式醫療建議）</strong>：以下內容由 Gemini AI
+                    即時生成，尚未經醫護人員查證，僅供初步參考；飲食禁忌與身體狀況請以國健署資料及產檢醫師診斷為準。
                 </div>
+                <div style="white-space: pre-line; font-size: 0.94rem; color: #5C4938;">{{ ai_answer }}</div>
                 <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
                     <a href="https://www.google.com/search?q=site:mammy.hpa.gov.tw+OR+site:hpa.gov.tw+{{ keyword|urlencode }}"
                         target="_blank" rel="noopener noreferrer"
